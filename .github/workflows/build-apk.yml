@@ -44,4 +44,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Vintem.apk
-          gh release create v1.7.0 Vintem.apk --title "Vintem 1.7.0" --notes "Vintem sem dados pessoais: importe seus extratos CSV no app. Exporta PDF e CSV." || gh release upload v1.7.0 Vintem.apk --clobber
+          gh release create v1.8.0 Vintem.apk --title "Vintem 1.8.0" --notes "Vintem sem dados pessoais: importe seus extratos CSV no app. Exporta PDF e CSV." || gh release upload v1.8.0 Vintem.apk --clobber
