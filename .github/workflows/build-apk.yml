@@ -1,0 +1,47 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair projeto
+        run: |
+          if [ -f vintem-projeto.zip ]; then unzip -o vintem-projeto.zip; fi
+          ls -la
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Licencas Android
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+      - run: npm install
+      - run: npm test
+      - name: Android
+        run: |
+          npx cap add android
+          npx cap sync android
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          rm -f android/app/src/main/res/drawable/ic_launcher_background.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          cp -r icones/* android/app/src/main/res/
+          ls android/app/src/main/res/mipmap-xxxhdpi/
+      - name: Build
+        run: |
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Vintem.apk
+          gh release create v1.1.0 Vintem.apk --title "Vintem 1.1.0" --notes "Vintem sem dados pessoais: importe seus extratos CSV no app. Exporta PDF e CSV." || gh release upload v1.1.0 Vintem.apk --clobber
